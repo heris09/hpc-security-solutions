@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HPC Security Solutions | Programa de Concienciación en Seguridad</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root{
+    --bg: #080d12;
+    --bg-panel: #0f1720;
+    --bg-panel-2: #111d27;
+    --line: #1c2733;
+    --green: #22d98a;
+    --green-dim: #14805a;
+    --blue: #4c8dff;
+    --amber: #e8b04b;
+    --text: #e7edf3;
+    --text-dim: #8ea0b3;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+  html{ scroll-behavior: smooth; }
+
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .grid-bg{
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(34,217,138,0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34,217,138,0.045) 1px, transparent 1px);
+    background-size: 42px 42px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .scanline{
+    position: fixed; top:0; left:0; right:0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--green), transparent);
+    opacity: 0.55;
+    animation: scan 7s linear infinite;
+    z-index: 1;
+  }
+  @keyframes scan{ 0%{ top: -2px; } 100%{ top: 100%; } }
+
+  a{ color: inherit; }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position: sticky; top:0; z-index: 50;
+    background: rgba(8,13,18,0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    padding: 16px 6vw;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .nav-brand{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:16px;
+  }
+  .nav-brand .dot{ width:9px; height:9px; border-radius:50%; background:var(--green); box-shadow:0 0 10px var(--green); }
+  .nav-brand span{ color: var(--green); }
+  .nav-links{ display:flex; gap: 28px; font-size: 13.5px; color: var(--text-dim); }
+  .nav-links a{ text-decoration:none; transition: color .2s ease; }
+  .nav-links a:hover{ color: var(--green); }
+  .nav-cta{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    border: 1px solid var(--green-dim);
+    color: var(--green);
+    padding: 8px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+  }
+  @media (max-width: 860px){ .nav-links{ display:none; } }
+
+  /* ---------- HERO ---------- */
+  header{
+    position: relative; z-index: 2;
+    padding: 88px 8vw 64px;
+    border-bottom: 1px solid var(--line);
+    display: grid; grid-template-columns: 1.1fr 0.9fr;
+    gap: 40px; align-items: center;
+  }
+  @media (max-width: 900px){ header{ grid-template-columns: 1fr; padding: 60px 6vw 44px; } }
+
+  .eyebrow{
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.18em;
+    color: var(--green); text-transform: uppercase; display:flex; align-items:center; gap:10px; margin-bottom: 22px;
+  }
+  .eyebrow::before{ content:""; width:7px; height:7px; background: var(--green); border-radius: 50%; box-shadow: 0 0 10px var(--green); animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:0.35; } }
+
+  h1{ font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(30px, 3.6vw, 48px); line-height: 1.1; letter-spacing: -0.01em; }
+  h1 span{ color: var(--green); }
+  header p.lead{ margin-top: 20px; max-width: 520px; color: var(--text-dim); font-size: 16px; }
+
+  .cta-row{ display:flex; gap:14px; margin-top: 32px; flex-wrap: wrap; }
+  .btn-primary{
+    background: var(--green); color:#06120c; font-weight:600; font-size:14px;
+    padding: 13px 24px; border-radius: 7px; text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+    transition: transform .2s ease;
+  }
+  .btn-primary:hover{ transform: translateY(-2px); }
+  .btn-ghost{
+    border: 1px solid var(--line); color: var(--text); font-size:14px; padding: 13px 24px;
+    border-radius: 7px; text-decoration:none;
+  }
+
+  .stat-row{ display:flex; gap: 40px; margin-top: 40px; flex-wrap: wrap; }
+  .stat{ font-family: 'JetBrains Mono', monospace; }
+  .stat .num{ font-size: 26px; color: var(--green); font-weight: 500; }
+  .stat .label{ font-size: 11px; color: var(--text-dim); letter-spacing: 0.05em; text-transform: uppercase; margin-top: 4px; }
+
+  .hero-art{ position: relative; height: 340px; display:flex; align-items:center; justify-content:center; }
+  .hero-art svg{ width: 100%; max-width: 380px; height: auto; }
+  .orbit{ transform-origin: 190px 190px; animation: spin 22s linear infinite; }
+  .orbit.rev{ animation-direction: reverse; animation-duration: 30s; }
+  @keyframes spin{ from{ transform: rotate(0deg);} to{ transform: rotate(360deg);} }
+
+  /* ---------- SECTION SHELL ---------- */
+  section{ position: relative; z-index: 2; padding: 76px 8vw; border-bottom: 1px solid var(--line); }
+  .section-tag{ font-family:'JetBrains Mono', monospace; font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color: var(--green); margin-bottom: 14px; }
+  .section-head{ display:flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; flex-wrap: wrap; gap: 16px; }
+  .section-head h2{ font-family:'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600; }
+  .section-head p{ color: var(--text-dim); font-size: 14px; max-width: 420px; }
+
+  /* photo-style panels (illustrated, not real photos) */
+  .photo-panel{
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    position: relative;
+    overflow: hidden;
+    min-height: 260px;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(34,217,138,0.25), transparent 55%),
+      radial-gradient(circle at 80% 80%, rgba(76,141,255,0.22), transparent 50%),
+      linear-gradient(160deg, #0d151d, #060a0e);
+  }
+  .photo-panel::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .photo-panel .badge{
+    position:absolute; bottom:18px; left:18px;
+    font-family:'JetBrains Mono', monospace; font-size:11px; color: var(--text-dim);
+    background: rgba(8,13,18,0.7); border:1px solid var(--line); padding:6px 12px; border-radius:6px;
+  }
+
+  /* ---------- INTRO ---------- */
+  #introduccion .grid-2{ display:grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items:center; }
+  @media (max-width: 860px){ #introduccion .grid-2{ grid-template-columns: 1fr; } }
+  #introduccion p{ color: var(--text-dim); font-size: 15.5px; margin-bottom: 16px; }
+  #introduccion strong{ color: var(--text); }
+
+  /* ---------- OBJETIVO / ALCANCE cards ---------- */
+  .two-col{ display:grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 860px){ .two-col{ grid-template-columns: 1fr; } }
+  .info-card{
+    background: var(--bg-panel); border: 1px solid var(--line); border-radius: 12px; padding: 32px;
+  }
+  .info-card .icon-wrap{
+    width: 46px; height: 46px; border-radius: 9px; background: rgba(34,217,138,0.08);
+    border: 1px solid var(--green-dim); display:flex; align-items:center; justify-content:center; margin-bottom: 20px;
+  }
+  .info-card .icon-wrap svg{ width: 24px; height: 24px; stroke: var(--green); }
+  .info-card h3{ font-family:'Space Grotesk', sans-serif; font-size: 20px; margin-bottom: 12px; }
+  .info-card p{ color: var(--text-dim); font-size: 14.5px; }
+  .info-card ul{ margin-top: 14px; padding-left: 18px; color: var(--text-dim); font-size: 14px; }
+  .info-card li{ margin-bottom: 6px; }
+
+  /* ---------- MODULES (ruta de aprendizaje) ---------- */
+  .modules{ display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+  .module{
+    position: relative; background: var(--bg-panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 26px 24px 24px; text-decoration: none; color: var(--text); display: flex; flex-direction: column; gap: 16px;
+    transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease; overflow: hidden;
+  }
+  .module::after{
+    content:""; position:absolute; inset:0;
+    background: radial-gradient(600px circle at var(--mx,50%) var(--my,0%), rgba(34,217,138,0.08), transparent 45%);
+    opacity:0; transition: opacity .3s ease; pointer-events:none;
+  }
+  .module:hover::after{ opacity:1; }
+  .module:hover{ transform: translateY(-4px); border-color: var(--green-dim); background: #101b24; }
+  .module .top-row{ display:flex; justify-content: space-between; align-items: flex-start; }
+  .icon-wrap-sm{ width: 46px; height: 46px; border-radius: 9px; background: rgba(34,217,138,0.08); border: 1px solid var(--green-dim); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .icon-wrap-sm svg{ width: 24px; height: 24px; stroke: var(--green); }
+  .module .arrow{ width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 50%; display:flex; align-items:center; justify-content:center; color: var(--text-dim); transition: all .25s ease; flex-shrink:0; }
+  .module:hover .arrow{ background: var(--green); border-color: var(--green); color: #06110c; transform: rotate(45deg); }
+  .module h3{ font-family:'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; }
+  .module p{ font-size: 13.5px; color: var(--text-dim); }
+  .module .status{ margin-top: auto; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--green-dim); display:flex; align-items:center; gap:8px; letter-spacing: 0.05em; }
+  .module .status::before{ content:"✓"; color: var(--green); }
+
+  /* gating / locked state */
+  .module.locked{ opacity: 0.55; pointer-events: none; user-select: none; }
+  .module{ position:relative; }
+  .lock-overlay{
+    position:absolute; inset:0; z-index:5; display:flex; align-items:center; justify-content:center;
+    text-align:center; padding: 20px; font-family:'JetBrains Mono',monospace; font-size:11.5px; color: var(--text-dim);
+    background: rgba(8,13,18,0.55); border-radius:10px; backdrop-filter: blur(1px);
+  }
+  .module.unlocked .lock-overlay, .module:not(.locked) .lock-overlay{ display:none; }
+
+  .step-badge{
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; padding:4px 10px; border-radius:20px;
+    border:1px solid var(--line); color: var(--text-dim);
+  }
+  .step-badge.done{ border-color: var(--green-dim); color: var(--green); background: rgba(34,217,138,0.08); }
+  .step-badge.blocked{ border-color: #3a2a2a; color:#c98a8a; }
+
+  .check-row{
+    display:flex; align-items:center; gap:8px; margin-top:auto; padding-top:10px;
+    font-size:13px; color: var(--text-dim); cursor:pointer;
+  }
+  .check-row input{ width:16px; height:16px; accent-color: var(--green); cursor:pointer; }
+
+  .submodule-list{ display:flex; flex-direction:column; gap:8px; margin-top:14px; }
+  .submodule-list label{ display:flex; align-items:center; gap:8px; font-size:12.5px; color: var(--text-dim); cursor:pointer; }
+  .submodule-list input{ width:15px; height:15px; accent-color: var(--green); cursor:pointer; }
+  .mini-progress{ margin-top:12px; font-family:'JetBrains Mono',monospace; font-size:11px; color: var(--green-dim); }
+
+  .auth-tab{
+    background:none; border:1px solid var(--line); color:var(--text-dim); font-size:12.5px;
+    padding:8px 14px; border-radius:20px; cursor:pointer; font-family:'JetBrains Mono',monospace;
+  }
+  .auth-tab.active{ border-color: var(--green-dim); color: var(--green); background: rgba(34,217,138,0.08); }
+
+  .quiz-question{ background: var(--bg-panel-2); border:1px solid var(--line); border-radius:10px; padding:18px 20px; }
+  .quiz-question p{ font-size:14px; margin-bottom:12px; }
+  .quiz-question label{ display:flex; align-items:center; gap:10px; font-size:13px; color:var(--text-dim); padding:6px 0; cursor:pointer; }
+  .quiz-question input{ accent-color: var(--green); cursor:pointer; }
+
+  .progress-track{ position: relative; margin-top: 56px; padding-top: 28px; border-top: 1px dashed var(--line); }
+  .progress-track .line{ position: absolute; top: 28px; left: 22px; right: 22px; height: 1px; background: var(--line); z-index: 0; }
+  .progress-steps{ display:flex; justify-content: space-between; position: relative; z-index: 1; }
+  .progress-step{ display:flex; flex-direction:column; align-items:center; gap:10px; flex:1; }
+  .progress-step .dot{ width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--green); }
+  .progress-step .step-label{ font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--text-dim); text-align:center; max-width: 100px; }
+  @media (max-width: 640px){ .progress-steps{ flex-wrap: wrap; row-gap: 20px; } }
+
+  /* ---------- RECURSOS DE APOYO ---------- */
+  .resource-grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(230px,1fr)); gap: 20px; }
+  .resource-card{
+    background: var(--bg-panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 24px;
+    display:flex; flex-direction:column; gap:12px;
+  }
+  .resource-card .tag{ font-family:'JetBrains Mono', monospace; font-size:10.5px; color: var(--blue); letter-spacing:.08em; text-transform:uppercase; }
+  .resource-card h4{ font-family:'Space Grotesk', sans-serif; font-size:16px; }
+  .resource-card p{ font-size: 13px; color: var(--text-dim); }
+
+  /* ---------- POLITICAS ---------- */
+  .policy-list{ display:grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 18px; }
+  .policy-item{
+    display:flex; gap:16px; align-items:flex-start;
+    background: var(--bg-panel); border:1px solid var(--line); border-radius:10px; padding:20px;
+  }
+  .policy-item .num{ font-family:'JetBrains Mono', monospace; color: var(--amber); font-size:20px; font-weight:600; flex-shrink:0; }
+  .policy-item h4{ font-family:'Space Grotesk', sans-serif; font-size:15px; margin-bottom:6px; }
+  .policy-item p{ font-size:13px; color: var(--text-dim); }
+
+  /* ---------- FOOTER ---------- */
+  footer{ position: relative; z-index: 2; padding: 48px 8vw 32px; }
+  .footer-top{ display:flex; justify-content:space-between; flex-wrap:wrap; gap: 32px; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
+  .footer-brand{ font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:18px; }
+  .footer-brand span{ color: var(--green); }
+  .footer-brand p{ color: var(--text-dim); font-size:13px; margin-top:10px; max-width:280px; }
+  .footer-col h5{ font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color: var(--text-dim); margin-bottom:14px; }
+  .footer-col a{ display:block; font-size:13.5px; color: var(--text); text-decoration:none; margin-bottom:10px; opacity:.85; }
+  .footer-col a:hover{ color: var(--green); }
+  .footer-bottom{ display:flex; justify-content:space-between; padding-top:24px; font-size:12px; color: var(--text-dim); flex-wrap:wrap; gap:10px; }
+
+  @media (max-width: 640px){
+    section{ padding: 56px 6vw; }
+  }
+  .chat-toggle{
+    position: fixed; bottom: 26px; right: 26px; z-index: 100;
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--green); border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 4px 20px rgba(34,217,138,0.4);
+  }
+  .chat-toggle svg{ width:26px; height:26px; stroke:#06120c; }
+
+  .chat-window{
+    position: fixed; bottom: 94px; right: 26px; z-index: 100;
+    width: 320px; max-width: 88vw; max-height: 440px;
+    background: var(--bg-panel); border:1px solid var(--line); border-radius: 14px;
+    display:none; flex-direction:column; overflow:hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+  }
+  .chat-window.open{ display:flex; }
+  .chat-head{
+    padding: 14px 16px; background: var(--bg-panel-2); border-bottom:1px solid var(--line);
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:14px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .chat-head .status-dot{ width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 6px var(--green); display:inline-block; margin-right:6px; }
+  .chat-close{ background:none; border:none; color:var(--text-dim); cursor:pointer; font-size:16px; }
+  .chat-body{ flex:1; overflow-y:auto; padding: 14px 16px; display:flex; flex-direction:column; gap:10px; font-size:13.5px; }
+  .chat-msg{ max-width: 85%; padding: 9px 12px; border-radius: 10px; line-height:1.4; }
+  .chat-msg.bot{ background: var(--bg-panel-2); align-self:flex-start; border:1px solid var(--line); }
+  .chat-msg.user{ background: var(--green-dim); color:#eafff4; align-self:flex-end; }
+  .chat-suggestions{ padding: 10px 16px; display:flex; flex-wrap:wrap; gap:6px; border-top:1px solid var(--line); }
+  .chip{
+    font-family:'JetBrains Mono',monospace; font-size:11px; color: var(--text-dim);
+    border:1px solid var(--line); padding:6px 10px; border-radius:20px; cursor:pointer; background:none;
+  }
+  .chip:hover{ border-color: var(--green-dim); color: var(--green); }
+</style>
+</head>
+<!-- Firebase SDK (Authentication + Firestore) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyDKW5rxYZGCX0PToCnHPpdrzDW0nxJXp5c",
+    authDomain: "hpc-security-solutions.firebaseapp.com",
+    projectId: "hpc-security-solutions",
+    storageBucket: "hpc-security-solutions.firebasestorage.app",
+    messagingSenderId: "172827573601",
+    appId: "1:172827573601:web:68b81122d42c78a817d920"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+</script>
+<body>
+
+<div class="grid-bg"></div>
+<div class="scanline"></div>
+
+<nav>
+  <div class="nav-brand">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22d98a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 3v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V5z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg>
+    HPC <span>Security</span> Solutions
+  </div>
+  <div class="nav-links">
+    <a href="#introduccion">Introducción</a>
+    <a href="#objetivo">Objetivo</a>
+    <a href="#alcance">Alcance</a>
+    <a href="#ruta">Ruta de aprendizaje</a>
+    <a href="#recursos">Recursos</a>
+    <a href="#politicas">Políticas</a>
+  </div>
+  <a class="nav-cta" href="#ruta">Comenzar →</a>
+</nav>
+
+<header>
+  <div>
+    <div class="eyebrow">Programa de concienciación en seguridad</div>
+    <h1>Fortaleciendo la<br>cultura de <span>ciberseguridad</span><br>en su organización.</h1>
+    <p class="lead">Un programa estructurado de capacitación, evaluación y certificación diseñado por HPC Security Solutions para proteger los activos de información de la empresa.</p>
+    <div class="cta-row">
+      <a class="btn-primary" href="#ruta">Iniciar capacitación →</a>
+      <a class="btn-ghost" href="#introduccion">Conocer el programa</a>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="num">05</div><div class="label">Etapas</div></div>
+      <div class="stat"><div class="num">100%</div><div class="label">Acceso público</div></div>
+      <div class="stat"><div class="num">2026</div><div class="label">Cohorte</div></div>
+    </div>
+  </div>
+
+  <div class="hero-art">
+    <svg viewBox="0 0 380 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="190" cy="190" r="150" stroke="#1c2733" stroke-width="1"/>
+      <circle cx="190" cy="190" r="110" stroke="#1c2733" stroke-width="1"/>
+      <g class="orbit"><circle cx="190" cy="40" r="4" fill="#22d98a"/></g>
+      <g class="orbit rev"><circle cx="340" cy="190" r="4" fill="#22d98a"/></g>
+      <g class="orbit" style="animation-duration:16s"><circle cx="190" cy="300" r="3.5" fill="#e7edf3" opacity="0.6"/></g>
+      <path d="M190 110 L250 132 V190 C250 232 224 262 190 274 C156 262 130 232 130 190 V132 Z" fill="#0f1720" stroke="#22d98a" stroke-width="2.5"/>
+      <path d="M164 190 L182 208 L218 168" stroke="#22d98a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M40 190 H130 M250 190 H340 M190 40 V132" stroke="#1c2733" stroke-width="1.5"/>
+      <circle cx="40" cy="190" r="3" fill="#22d98a"/>
+      <circle cx="340" cy="190" r="3" fill="#22d98a"/>
+    </svg>
+  </div>
+</header>
+
+<!-- INTRODUCCIÓN -->
+<section id="introduccion">
+  <div class="section-tag">01 · Introducción</div>
+  <div class="grid-2">
+    <div>
+      <h2 style="font-family:'Space Grotesk',sans-serif; font-size:30px; margin-bottom:22px;">Bienvenido al Programa de Capacitación y Concienciación en Seguridad de la Información</h2>
+      <p>Desarrollado por <strong>HPC Security Solutions</strong>, este portal ha sido diseñado para fortalecer la cultura de seguridad de la información dentro de la organización, mediante un proceso estructurado de capacitación, evaluación y certificación.</p>
+      <p>Aquí encontrará los recursos necesarios para desarrollar los conocimientos y las buenas prácticas que contribuyen a la protección de los activos de información de la empresa.</p>
+    </div>
+    <div class="photo-panel" style="display:flex; flex-direction:column; justify-content:space-between; padding:24px;">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#22d98a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="position:relative; z-index:1;">
+        <path d="M12 2l7 3v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V5z"/>
+        <path d="M9.5 12l1.8 1.8L15 10"/>
+      </svg>
+      <div style="position:relative; z-index:1; display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="https://www.iso.org/standard/27001" target="_blank" rel="noopener" style="text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; border:1px solid var(--green-dim); color:var(--green); padding:5px 10px; border-radius:20px;">ISO/IEC 27001 →</a>
+        <a href="https://www.nist.gov/cyberframework" target="_blank" rel="noopener" style="text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; border:1px solid var(--line); color:var(--text-dim); padding:5px 10px; border-radius:20px;">NIST CSF →</a>
+        <a href="https://www.cisecurity.org/controls" target="_blank" rel="noopener" style="text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; border:1px solid var(--line); color:var(--text-dim); padding:5px 10px; border-radius:20px;">Controles CIS →</a>
+      </div>
+      <div class="badge" style="position:static; align-self:flex-start;">◈ HPC Security Solutions</div>
+    </div>
+  </div>
+</section>
+
+<!-- OBJETIVO + ALCANCE -->
+<section id="objetivo">
+  <div class="section-tag">02 · Marco del programa</div>
+  <div class="section-head">
+    <h2>Objetivo y alcance</h2>
+    <p>Qué buscamos lograr y a quién está dirigido este programa.</p>
+  </div>
+  <div class="two-col">
+    <div class="info-card" id="objetivo-card">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      </div>
+      <h3>Objetivo del programa</h3>
+      <p>Fortalecer las competencias de los colaboradores en seguridad de la información mediante actividades de capacitación y concienciación que permitan prevenir incidentes, proteger los activos de información y promover el cumplimiento de las políticas de seguridad de HPC Security Solutions.</p>
+    </div>
+    <div class="info-card" id="alcance">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12c0 1-4 6-9 6s-9-5-9-6 4-6 9-6 9 5 9 6z"/><circle cx="12" cy="12" r="3"/></svg>
+      </div>
+      <h3>Alcance</h3>
+      <p>Este programa está dirigido a todos los colaboradores que utilizan recursos tecnológicos y manejan información de la organización.</p>
+      <ul>
+        <li>Inscripción al programa</li>
+        <li>Capacitación con material de estudio</li>
+        <li>Evaluación de conocimientos</li>
+        <li>Certificación de participación</li>
+      </ul>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:16px;">
+        <a href="https://www.iso.org/standard/27001" target="_blank" rel="noopener" style="text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:10.5px; border:1px solid var(--green-dim); color:var(--green); padding:4px 10px; border-radius:20px;">ISO/IEC 27001 →</a>
+        <a href="https://www.iso.org/standard/75652.html" target="_blank" rel="noopener" style="text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:10.5px; border:1px solid var(--line); color:var(--text-dim); padding:4px 10px; border-radius:20px;">ISO/IEC 27002 →</a>
+        <a href="https://www.isaca.org/resources/cobit" target="_blank" rel="noopener" style="text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:10.5px; border:1px solid var(--line); color:var(--text-dim); padding:4px 10px; border-radius:20px;">COBIT →</a>
+        <a href="https://www.cisecurity.org/controls" target="_blank" rel="noopener" style="text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:10.5px; border:1px solid var(--line); color:var(--text-dim); padding:4px 10px; border-radius:20px;">Controles CIS →</a>
+        <a href="https://gobiernodigital.mintic.gov.co/seguridadyprivacidad/portal/Estrategias/MSPI" target="_blank" rel="noopener" style="text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:10.5px; border:1px solid var(--line); color:var(--text-dim); padding:4px 10px; border-radius:20px;">MSPI · MinTIC →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RUTA DE APRENDIZAJE -->
+<section id="ruta">
+  <div class="section-tag">03 · Proceso</div>
+  <div class="section-head">
+    <h2>Ruta de aprendizaje</h2>
+    <p>Complete cada paso en orden. Los siguientes módulos se desbloquean automáticamente al marcar el paso anterior como completado.</p>
+  </div>
+
+  <!-- ===================== AUTENTICACIÓN (cuentas reales) ===================== -->
+  <div id="auth-gate" class="info-card" style="max-width:480px; margin-bottom:32px;">
+    <div id="auth-tabs" style="display:flex; gap:10px; margin-bottom:22px;">
+      <button class="auth-tab active" data-tab="login">Iniciar sesión</button>
+      <button class="auth-tab" data-tab="register">Crear cuenta</button>
+      <button class="auth-tab" data-tab="forgot">Olvidé mi contraseña</button>
+    </div>
+
+    <!-- LOGIN -->
+    <form id="form-login" class="auth-form" style="display:flex; flex-direction:column; gap:12px;">
+      <input type="email" id="login-email" placeholder="Correo electrónico" required style="padding:11px 13px; background:#0a1119; border:1px solid var(--line); border-radius:7px; color:var(--text); font-size:13.5px;">
+      <input type="password" id="login-password" placeholder="Contraseña" required style="padding:11px 13px; background:#0a1119; border:1px solid var(--line); border-radius:7px; color:var(--text); font-size:13.5px;">
+      <button type="submit" class="btn-primary" style="border:none; cursor:pointer; justify-content:center;">Iniciar sesión →</button>
+      <p id="login-error" style="display:none; color:#e08a8a; font-size:12.5px;"></p>
+    </form>
+
+    <!-- REGISTRO -->
+    <form id="form-register" class="auth-form" style="display:none; flex-direction:column; gap:12px;">
+      <input type="text" id="reg-nombre" placeholder="Nombre completo" required style="padding:11px 13px; background:#0a1119; border:1px solid var(--line); border-radius:7px; color:var(--text); font-size:13.5px;">
+      <input type="text" id="reg-cedula" placeholder="Número de cédula" required style="padding:11px 13px; background:#0a1119; border:1px solid var(--line); border-radius:7px; color:var(--text); font-size:13.5px;">
+      <input type="email" id="reg-email" placeholder="Correo electrónico" required style="padding:11px 13px; background:#0a1119; border:1px solid var(--line); border-radius:7px; color:var(--text); font-size:13.5px;">
+      <input type="password" id="reg-password" placeholder="Crea una contraseña (mín. 6 caracteres)" required style="padding:11px 13px; background:#0a1119; border:1px solid var(--line); border-radius:7px; color:var(--text); font-size:13.5px;">
+      <button type="submit" class="btn-primary" style="border:none; cursor:pointer; justify-content:center;">Crear cuenta →</button>
+      <p id="register-error" style="display:none; color:#e08a8a; font-size:12.5px;"></p>
+    </form>
+
+    <!-- OLVIDÉ CONTRASEÑA -->
+    <form id="form-forgot" class="auth-form" style="display:none; flex-direction:column; gap:12px;">
+      <p style="font-size:13px; color:var(--text-dim);">Te enviaremos un correo con un enlace para restablecer tu contraseña.</p>
+      <input type="email" id="forgot-email" placeholder="Tu correo electrónico" required style="padding:11px 13px; background:#0a1119; border:1px solid var(--line); border-radius:7px; color:var(--text); font-size:13.5px;">
+      <button type="submit" class="btn-primary" style="border:none; cursor:pointer; justify-content:center;">Enviar enlace →</button>
+      <p id="forgot-msg" style="display:none; color:var(--green); font-size:12.5px;"></p>
+    </form>
+  </div>
+
+  <!-- Barra de sesión activa (visible solo si el usuario ya inició sesión) -->
+  <div id="session-bar" style="display:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; background:var(--bg-panel-2); border:1px solid var(--line); border-radius:10px; padding:14px 20px; margin-bottom:28px;">
+    <div style="font-size:13.5px;">Sesión iniciada como <strong id="session-name" style="color:var(--green);">—</strong></div>
+    <button id="btn-logout" style="background:none; border:1px solid var(--line); color:var(--text-dim); font-family:'JetBrains Mono',monospace; font-size:11.5px; padding:6px 14px; border-radius:20px; cursor:pointer;">Cerrar sesión</button>
+  </div>
+
+  <div class="modules" id="modules-container" style="display:none;">
+
+    <!-- 1. INSCRIPCIÓN -->
+    <div class="module" id="step-inscripcion">
+      <div class="top-row">
+        <div class="icon-wrap-sm"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg></div>
+        <span class="step-badge" id="badge-inscripcion">Pendiente</span>
+      </div>
+      <h3>1 · Inscripción al programa</h3>
+      <p>Formulario de registro para formalizar tu ingreso a la capacitación.</p>
+      <a href="https://forms.office.com/r/ymKqPYZx4V" target="_blank" rel="noopener" class="btn-primary" style="justify-content:center; text-decoration:none; margin-top:6px;">Abrir formulario →</a>
+      <label class="check-row"><input type="checkbox" id="check-inscripcion"> Ya completé mi inscripción</label>
+    </div>
+
+    <!-- 2. ASISTENCIA -->
+    <div class="module" id="step-asistencia">
+      <div class="top-row">
+        <div class="icon-wrap-sm"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+        <span class="step-badge" id="badge-asistencia">Pendiente</span>
+      </div>
+      <h3>2 · Registro de asistencia</h3>
+      <p>Control de asistencia a las sesiones programadas del curso.</p>
+      <a href="https://forms.office.com/r/C496014pY2" target="_blank" rel="noopener" class="btn-primary" style="justify-content:center; text-decoration:none; margin-top:6px;">Abrir formulario →</a>
+      <label class="check-row"><input type="checkbox" id="check-asistencia"> Ya registré mi asistencia</label>
+    </div>
+
+    <!-- 3. MATERIAL (bloqueado) -->
+    <div class="module locked" id="step-material">
+      <div class="lock-overlay"><span>🔒 Completa Inscripción y Asistencia para desbloquear</span></div>
+      <div class="top-row">
+        <div class="icon-wrap-sm"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+        <span class="step-badge" id="badge-material">Bloqueado</span>
+      </div>
+      <h3>3 · Material de capacitación</h3>
+      <p>Marca cada uno de los 6 módulos al completarlo.</p>
+      <a href="https://1drv.ms/b/c/29615087db448b65/IQBn2t-01QG0QZgDMeMRcHChAf6zdxjG4dSmZpV5feJvfI8?e=plDB7P" target="_blank" rel="noopener" class="btn-primary" style="justify-content:center; text-decoration:none; margin-top:6px;">Abrir material →</a>
+      <div class="submodule-list">
+        <label><input type="checkbox" class="material-check" data-i="1"> Módulo 1 · Fundamentos de ciberseguridad</label>
+        <label><input type="checkbox" class="material-check" data-i="2"> Módulo 2 · Contraseñas y autenticación</label>
+        <label><input type="checkbox" class="material-check" data-i="3"> Módulo 3 · Ingeniería social y phishing</label>
+        <label><input type="checkbox" class="material-check" data-i="4"> Módulo 4 · Manejo de información confidencial</label>
+        <label><input type="checkbox" class="material-check" data-i="5"> Módulo 5 · Reporte de incidentes</label>
+        <label><input type="checkbox" class="material-check" data-i="6"> Módulo 6 · Normativa y cumplimiento (ISO/MSPI)</label>
+      </div>
+      <div class="mini-progress"><span id="material-count">0</span>/6 módulos completados</div>
+    </div>
+
+    <!-- 4. EVALUACIÓN (bloqueado) -->
+    <div class="module locked" id="step-evaluacion" style="grid-column: 1 / -1;">
+      <div class="lock-overlay"><span>🔒 Completa el Material de capacitación para desbloquear</span></div>
+      <div class="top-row">
+        <div class="icon-wrap-sm"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg></div>
+        <span class="step-badge" id="badge-evaluacion">Bloqueado</span>
+      </div>
+      <h3>4 · Evaluación final</h3>
+      <p>10 preguntas · Necesitas 80/100 puntos para aprobar. Si no alcanzas el puntaje, puedes repetirla.</p>
+
+      <div id="quiz-container" style="margin-top:16px; display:flex; flex-direction:column; gap:18px;"></div>
+
+      <button id="quiz-submit" class="btn-primary" style="border:none; cursor:pointer; justify-content:center; margin-top:8px;">Enviar evaluación →</button>
+      <p id="quiz-result" style="display:none; margin-top:14px; font-family:'JetBrains Mono',monospace; font-size:13px;"></p>
+    </div>
+
+    <!-- 5. CERTIFICADO (bloqueado) -->
+    <div class="module locked" id="step-certificado" style="grid-column: 1 / -1;">
+      <div class="lock-overlay"><span>🔒 Completa la Evaluación final para desbloquear</span></div>
+      <div class="top-row">
+        <div class="icon-wrap-sm"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M9 13.5L7 22l5-3 5 3-2-8.5"/></svg></div>
+        <span class="step-badge" id="badge-certificado">Bloqueado</span>
+      </div>
+      <h3>5 · Certificado de participación</h3>
+      <p>Tu certificado se genera automáticamente al aprobar la evaluación, con tus datos de cuenta.</p>
+
+      <div id="cert-output" style="display:none; margin-top:26px; padding:36px; border:2px solid var(--green-dim); border-radius:10px; background:linear-gradient(160deg,#0d151d,#0a1017); text-align:center;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--green); letter-spacing:.15em; text-transform:uppercase;">HPC Security Solutions</div>
+        <div style="font-family:'Space Grotesk',sans-serif; font-size:26px; margin-top:16px;">Certificado de Participación</div>
+        <div style="color:var(--text-dim); margin-top:14px; font-size:14px;">Se certifica que</div>
+        <div id="cert-nombre-out" style="font-family:'Space Grotesk',sans-serif; font-size:24px; color:var(--green); margin-top:8px;">—</div>
+        <div style="color:var(--text-dim); margin-top:8px; font-size:13.5px;">Cédula: <span id="cert-cedula-out">—</span></div>
+        <div style="color:var(--text-dim); margin-top:14px; font-size:14px;">ha completado satisfactoriamente el Programa de Concienciación en Seguridad de la Información,<br>obteniendo un puntaje de <strong id="cert-puntaje-out" style="color:var(--text);">—</strong>/100 en la evaluación final.</div>
+        <div style="margin-top:22px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-dim);">Fecha de emisión: <span id="cert-fecha-out">—</span></div>
+        <button id="cert-print" style="margin-top:24px; border:none; cursor:pointer; background:var(--green); color:#06120c; font-weight:600; font-size:13.5px; padding:11px 22px; border-radius:7px;">🖨️ Descargar / Imprimir certificado</button>
+        <p id="cert-email-msg" style="margin-top:14px; font-size:12px; color:var(--text-dim);"></p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="progress-track">
+    <div class="line"></div>
+    <div class="progress-steps">
+      <div class="progress-step" data-step="0"><div class="dot" id="dot-inscripcion"></div><div class="step-label">Inscripción</div></div>
+      <div class="progress-step" data-step="1"><div class="dot" id="dot-asistencia"></div><div class="step-label">Asistencia</div></div>
+      <div class="progress-step" data-step="2"><div class="dot" id="dot-material"></div><div class="step-label">Material</div></div>
+      <div class="progress-step" data-step="3"><div class="dot" id="dot-evaluacion"></div><div class="step-label">Evaluación</div></div>
+      <div class="progress-step" data-step="4"><div class="dot" id="dot-certificado"></div><div class="step-label">Certificado</div></div>
+    </div>
+    <p style="text-align:center; margin-top:22px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-dim);">
+      Tu progreso: <span id="progress-count">0</span>/5 pasos completados
+      <button id="reset-progress" style="margin-left:14px; background:none; border:1px solid var(--line); color:var(--text-dim); font-family:'JetBrains Mono',monospace; font-size:11px; padding:4px 10px; border-radius:14px; cursor:pointer;">↺ Reiniciar progreso</button>
+    </p>
+  </div>
+</section>
+
+<!-- FORMULARIO DE INSCRIPCIÓN RÁPIDA -->
+<section id="inscripcion-rapida">
+  <div class="section-tag">Acceso rápido</div>
+  <div class="section-head">
+    <h2>Inscripción rápida</h2>
+    <p>Regístrate aquí para recibir tu ruta de aprendizaje personalizada por correo.</p>
+  </div>
+  <div class="info-card" style="max-width:560px;">
+    <form id="quick-form" onsubmit="return false;" style="display:flex; flex-direction:column; gap:16px;">
+      <div>
+        <label style="font-size:12px; color:var(--text-dim); font-family:'JetBrains Mono',monospace;">NOMBRE COMPLETO</label>
+        <input type="text" required placeholder="Escribe tu nombre" style="width:100%; margin-top:6px; padding:12px 14px; background:#0a1119; border:1px solid var(--line); border-radius:7px; color:var(--text); font-size:14px;">
+      </div>
+      <div>
+        <label style="font-size:12px; color:var(--text-dim); font-family:'JetBrains Mono',monospace;">CORREO ELECTRÓNICO</label>
+        <input type="email" required placeholder="nombre@empresa.com" style="width:100%; margin-top:6px; padding:12px 14px; background:#0a1119; border:1px solid var(--line); border-radius:7px; color:var(--text); font-size:14px;">
+      </div>
+      <button type="submit" id="quick-submit" class="btn-primary" style="border:none; cursor:pointer; justify-content:center;">Enviar y comenzar →</button>
+
+      <p id="quick-confirm" style="display:none; color:var(--green); font-size:13px; font-family:'JetBrains Mono',monospace;">✓ Registro recibido. Revisa la Ruta de aprendizaje arriba para comenzar.</p>
+    </form>
+  </div>
+</section>
+
+<!-- RECURSOS DE APOYO -->
+<section id="recursos">
+  <div class="section-tag">04 · Apoyo</div>
+  <div class="section-head">
+    <h2>Recursos de apoyo</h2>
+    <p>Documentos, guías y recursos necesarios para el desarrollo del programa.</p>
+  </div>
+  <div class="resource-grid">
+    <div class="resource-card">
+      <div class="tag">Guía</div>
+      <h4>Manual del participante</h4>
+      <p>Guía paso a paso de todo el proceso de capacitación.</p>
+    </div>
+    <div class="resource-card">
+      <div class="tag">Plantilla</div>
+      <h4>Formato de registro</h4>
+      <p>Plantilla para el control de asistencia a sesiones.</p>
+    </div>
+    <div class="resource-card">
+      <div class="tag">Referencia</div>
+      <h4>Glosario de ciberseguridad</h4>
+      <p>Términos clave usados durante el programa.</p>
+    </div>
+    <div class="resource-card">
+      <div class="tag">Soporte</div>
+      <h4>Preguntas frecuentes</h4>
+      <p>Respuestas a las dudas más comunes del programa.</p>
+    </div>
+  </div>
+</section>
+
+<!-- POLITICAS DE SEGURIDAD -->
+<section id="politicas" style="border-bottom:none;">
+  <div class="section-tag">05 · Cumplimiento</div>
+  <div class="section-head">
+    <h2>Políticas de seguridad</h2>
+    <p>Consulte las políticas, normas y lineamientos que deben ser conocidos y aplicados por todos los colaboradores.</p>
+  </div>
+  <div class="policy-list">
+    <div class="policy-item">
+      <div class="num">01</div>
+      <div><h4>Uso aceptable de recursos</h4><p>Lineamientos para el uso adecuado de equipos y sistemas.</p></div>
+    </div>
+    <div class="policy-item">
+      <div class="num">02</div>
+      <div><h4>Gestión de contraseñas</h4><p>Buenas prácticas para la creación y manejo de credenciales.</p></div>
+    </div>
+    <div class="policy-item">
+      <div class="num">03</div>
+      <div><h4>Manejo de información confidencial</h4><p>Clasificación y protección de datos sensibles.</p></div>
+    </div>
+    <div class="policy-item">
+      <div class="num">04</div>
+      <div><h4>Reporte de incidentes</h4><p>Cómo y cuándo reportar un evento de seguridad.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONSEJOS DE SEGURIDAD -->
+<section id="consejos">
+  <div class="section-tag">Extra · Buenas prácticas</div>
+  <div class="section-head">
+    <h2>Protege tus contraseñas y detecta el phishing</h2>
+    <p>Material de referencia del Instituto Nacional de Ciberseguridad (INCIBE) para reforzar lo aprendido.</p>
+  </div>
+  <div class="two-col">
+    <div class="info-card">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <h3>Contraseñas robustas</h3>
+      <a href="https://www.youtube.com/watch?v=n0vvSJJCFbs" target="_blank" rel="noopener" style="text-decoration:none; display:block; position:relative; border-radius:8px; overflow:hidden; margin:16px 0; border:1px solid var(--line); aspect-ratio:16/9; background:linear-gradient(135deg,#0d1b16,#0a1119);">
+        <img src="https://img.youtube.com/vi/n0vvSJJCFbs/hqdefault.jpg" alt="Contraseñas robustas - INCIBE" style="width:100%; height:100%; object-fit:cover; display:block;">
+        <span style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(8,13,18,0.25);">
+          <span style="width:52px; height:52px; border-radius:50%; background:rgba(34,217,138,0.9); display:flex; align-items:center; justify-content:center;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#06120c"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+        </span>
+        <span style="position:absolute; bottom:8px; left:8px; font-family:'JetBrains Mono',monospace; font-size:10.5px; background:rgba(8,13,18,0.75); color:var(--text); padding:4px 8px; border-radius:5px;">▶ Ver en YouTube · INCIBE oficial</span>
+      </a>
+      <ul>
+        <li>Mínimo 14 caracteres, combinando mayúsculas, números y símbolos</li>
+        <li>Una contraseña distinta por cada servicio</li>
+        <li>Activa siempre la verificación en dos pasos</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 6l-10 7L2 6"/><path d="M2 6h20v12H2z"/><path d="M14 3l3 3-3 3" stroke="#e8b04b"/></svg>
+      </div>
+      <h3>Cómo detectar phishing</h3>
+      <a href="https://www.youtube.com/watch?v=uhzV5-iFb5E" target="_blank" rel="noopener" style="text-decoration:none; display:block; position:relative; border-radius:8px; overflow:hidden; margin:16px 0; border:1px solid var(--line); aspect-ratio:16/9; background:linear-gradient(135deg,#0d1b16,#0a1119);">
+        <img src="https://img.youtube.com/vi/uhzV5-iFb5E/hqdefault.jpg" alt="Qué es el phishing - INCIBE" style="width:100%; height:100%; object-fit:cover; display:block;">
+        <span style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(8,13,18,0.25);">
+          <span style="width:52px; height:52px; border-radius:50%; background:rgba(34,217,138,0.9); display:flex; align-items:center; justify-content:center;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#06120c"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+        </span>
+        <span style="position:absolute; bottom:8px; left:8px; font-family:'JetBrains Mono',monospace; font-size:10.5px; background:rgba(8,13,18,0.75); color:var(--text); padding:4px 8px; border-radius:5px;">▶ Ver en YouTube · INCIBE oficial</span>
+      </a>
+      <ul>
+        <li>Verifica el remitente y el dominio real del enlace</li>
+        <li>Desconfía de mensajes que exigen urgencia o piden contraseñas</li>
+        <li>Nunca hagas clic: escribe la dirección manualmente en el navegador</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto" style="border-bottom:none;">
+  <div class="section-tag">06 · Contacto</div>
+  <div class="section-head">
+    <h2>¿Tienes dudas sobre el programa?</h2>
+    <p>Escríbenos y te ayudamos a resolver cualquier inquietud sobre tu proceso de capacitación.</p>
+  </div>
+  <div class="two-col">
+    <div class="info-card">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z" opacity="0"/><path d="M22 6l-10 7L2 6"/><path d="M2 6h20v12H2z"/></svg>
+      </div>
+      <h3>Correo de soporte</h3>
+      <p>heris.palacios@soy.sena.edu.co</p>
+    </div>
+    <div class="info-card">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </div>
+      <h3>Mesa de servicio</h3>
+      <p>Oficina de Sistemas — HPC Security Solutions</p>
+      <p style="margin-top:8px; color:var(--green); font-family:'JetBrains Mono',monospace;">📱 322 809 7791</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      HPC <span>Security</span> Solutions
+      <p>Programa de Concienciación en Seguridad de la Información. Fortaleciendo la cultura de ciberseguridad, un colaborador a la vez.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Programa</h5>
+      <a href="#introduccion">Introducción</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#ruta">Ruta de aprendizaje</a>
+    </div>
+    <div class="footer-col">
+      <h5>Recursos</h5>
+      <a href="#recursos">Recursos de apoyo</a>
+      <a href="#politicas">Políticas de seguridad</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2026 HPC Security Solutions — Todos los derechos reservados.</div>
+    <div>Programa de Concienciación en Seguridad de la Información</div>
+  </div>
+</footer>
+
+<!-- CHATBOT BÁSICO (gratis, reglas simples, sin conexión externa) -->
+<button class="chat-toggle" id="chat-toggle" aria-label="Abrir asistente">
+  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+</button>
+
+<div class="chat-window" id="chat-window">
+  <div class="chat-head"><span><span class="status-dot"></span>Asistente HPC</span><button class="chat-close" id="chat-close">✕</button></div>
+  <div class="chat-body" id="chat-body">
+    <div class="chat-msg bot">👋 ¡Hola! Soy el <strong>Asistente HPC</strong>, el bot de apoyo del Programa de Concienciación en Seguridad de la Información.</div>
+    <div class="chat-msg bot">Puedo ayudarte con temas de este proyecto: la Ruta de aprendizaje, cómo crear contraseñas seguras, cómo detectar phishing, cómo identificar vulnerabilidades, qué hacer si un activo está comprometido, normas ISO/NIST/CIS/MSPI, y más.</div>
+    <div class="chat-msg bot">¿En qué te puedo ayudar hoy? Elige un tema abajo o escríbeme tu pregunta 👇</div>
+  </div>
+  <div class="chat-suggestions">
+    <button class="chip" data-q="mision">Misión</button>
+    <button class="chip" data-q="inscripcion">Cómo inscribirme</button>
+    <button class="chip" data-q="crear contraseña">Crear contraseña segura</button>
+    <button class="chip" data-q="phishing">Detectar phishing</button>
+    <button class="chip" data-q="activo comprometido">Activo comprometido</button>
+    <button class="chip" data-q="certificado">Certificado</button>
+    <button class="chip" data-q="contacto">Contacto</button>
+  </div>
+  <div style="display:flex; gap:8px; padding:12px 16px; border-top:1px solid var(--line);">
+    <input id="chat-input" type="text" placeholder="Escribe tu pregunta..." style="flex:1; background:#0a1119; border:1px solid var(--line); border-radius:8px; padding:9px 12px; color:var(--text); font-size:13px;">
+    <button id="chat-send" class="btn-primary" style="border:none; cursor:pointer; padding:9px 14px;">→</button>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.module').forEach(card=>{
+    card.addEventListener('mousemove', e=>{
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  // ================= AUTENTICACIÓN (Firebase) + PROGRESO EN LA NUBE (Firestore) =================
+  // Todo este bloque va protegido con try/catch: si Firebase no carga (por ejemplo, en la vista
+  // previa del chat de Claude, donde los scripts externos se bloquean), el resto de la página
+  // (chatbot, menú, formularios, etc.) sigue funcionando con normalidad.
+  try {
+  if (typeof firebase === 'undefined') throw new Error('Firebase SDK no disponible en este entorno');
+
+  // --- Cambiar de pestaña (login / registro / olvidé contraseña) ---
+  document.querySelectorAll('.auth-tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelectorAll('.auth-form').forEach(f=> f.style.display = 'none');
+      document.getElementById('form-' + tab.dataset.tab).style.display = 'flex';
+    });
+  });
+
+  // --- Registro ---
+  document.getElementById('form-register').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const nombre = document.getElementById('reg-nombre').value.trim();
+    const cedula = document.getElementById('reg-cedula').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value;
+    const errEl = document.getElementById('register-error');
+    errEl.style.display = 'none';
+    try{
+      const cred = await auth.createUserWithEmailAndPassword(email, password);
+      await db.collection('usuarios').doc(cred.user.uid).set({
+        nombre, cedula, correo: email,
+        inscripcion: true, asistencia: false,
+        material: [false,false,false,false,false,false],
+        evaluacion: { aprobado:false, mejorPuntaje:0, intentos:0 },
+        certificado: null,
+        creado: new Date().toISOString()
+      });
+    }catch(err){
+      errEl.style.display = 'block';
+      if(err.code === 'auth/email-already-in-use'){
+        errEl.textContent = 'Ya te encuentras registrado con este correo. Ve a la pestaña "Iniciar sesión".';
+      } else if(err.code === 'auth/weak-password'){
+        errEl.textContent = 'La contraseña debe tener al menos 6 caracteres.';
+      } else {
+        errEl.textContent = 'No se pudo crear la cuenta: ' + err.message;
+      }
+    }
+  });
+
+  // --- Inicio de sesión ---
+  document.getElementById('form-login').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    const errEl = document.getElementById('login-error');
+    errEl.style.display = 'none';
+    try{
+      await auth.signInWithEmailAndPassword(email, password);
+    }catch(err){
+      errEl.style.display = 'block';
+      errEl.textContent = 'Correo o contraseña incorrectos, o la cuenta no existe.';
+    }
+  });
+
+  // --- Olvidé mi contraseña ---
+  document.getElementById('form-forgot').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const email = document.getElementById('forgot-email').value.trim();
+    const msgEl = document.getElementById('forgot-msg');
+    try{
+      await auth.sendPasswordResetEmail(email);
+      msgEl.style.display = 'block';
+      msgEl.style.color = 'var(--green)';
+      msgEl.textContent = 'Listo, revisa tu correo (' + email + ') para restablecer tu contraseña.';
+    }catch(err){
+      msgEl.style.display = 'block';
+      msgEl.style.color = '#e08a8a';
+      msgEl.textContent = 'No se pudo enviar el correo: ' + err.message;
+    }
+  });
+
+  // --- Cerrar sesión ---
+  document.getElementById('btn-logout').addEventListener('click', ()=> auth.signOut());
+
+  // --- 10 preguntas del examen (80/100 = 8 correctas para aprobar) ---
+  const quizQuestions = [
+    { q:"¿Cuántos caracteres mínimo debe tener una contraseña segura?", opts:["6","10","14","4"], correct:2 },
+    { q:"¿Qué es el phishing?", opts:["Un antivirus", "Un intento de suplantación para robar datos", "Un tipo de contraseña", "Un firewall"], correct:1 },
+    { q:"Si recibes un correo urgente pidiendo tu contraseña, debes:", opts:["Responder de inmediato", "Hacer clic en el enlace", "No responder y verificar por canal oficial", "Reenviarlo a un compañero"], correct:2 },
+    { q:"¿Qué norma internacional trata la gestión de seguridad de la información?", opts:["ISO 9001", "ISO/IEC 27001", "ISO 14001", "ISO 45001"], correct:1 },
+    { q:"Si sospechas que un equipo está comprometido, primero debes:", opts:["Apagarlo y borrar archivos", "Desconectarlo de la red y reportarlo", "Seguir usándolo normalmente", "Formatear inmediatamente"], correct:1 },
+    { q:"La verificación en dos pasos sirve para:", opts:["Acelerar el inicio de sesión", "Añadir una capa extra de seguridad", "Recuperar contraseñas olvidadas", "Evitar virus"], correct:1 },
+    { q:"¿A quién se debe reportar un incidente de seguridad?", opts:["A nadie, se resuelve solo", "A la Oficina de Sistemas / Mesa de Servicio", "A un amigo", "A redes sociales"], correct:1 },
+    { q:"Una buena práctica de contraseñas es:", opts:["Usar la misma en todos los servicios", "Compartirla con compañeros de confianza", "Usar una contraseña única por servicio", "Escribirla en un post-it visible"], correct:2 },
+    { q:"El marco NIST CSF se usa para:", opts:["Gestionar el riesgo de ciberseguridad", "Diseñar logotipos", "Administrar nóminas", "Programar videojuegos"], correct:0 },
+    { q:"Detectar un correo de phishing NO incluye revisar:", opts:["El dominio real del remitente", "Errores de ortografía", "El color del fondo del correo", "Urgencia injustificada del mensaje"], correct:2 }
+  ];
+
+  function renderQuiz(){
+    const container = document.getElementById('quiz-container');
+    container.innerHTML = '';
+    quizQuestions.forEach((item, i)=>{
+      const div = document.createElement('div');
+      div.className = 'quiz-question';
+      div.innerHTML = `<p><strong>${i+1}.</strong> ${item.q}</p>` +
+        item.opts.map((opt, j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${opt}</label>`).join('');
+      container.appendChild(div);
+    });
+  }
+  renderQuiz();
+
+  document.getElementById('quiz-submit').addEventListener('click', async ()=>{
+    let correctCount = 0;
+    let answeredAll = true;
+    quizQuestions.forEach((item, i)=>{
+      const selected = document.querySelector(`input[name="q${i}"]:checked`);
+      if(!selected){ answeredAll = false; return; }
+      if(parseInt(selected.value) === item.correct) correctCount++;
+    });
+    if(!answeredAll){
+      alert('Responde todas las preguntas antes de enviar.');
+      return;
+    }
+    const puntaje = correctCount * 10; // 10 preguntas x 10 pts = 100
+    const resultEl = document.getElementById('quiz-result');
+    resultEl.style.display = 'block';
+
+    const user = auth.currentUser;
+    if(!user) return;
+    const docRef = db.collection('usuarios').doc(user.uid);
+    const snap = await docRef.get();
+    const data = snap.data();
+    const intentos = (data.evaluacion?.intentos || 0) + 1;
+    const mejorPuntaje = Math.max(puntaje, data.evaluacion?.mejorPuntaje || 0);
+    const aprobado = puntaje >= 80;
+
+    await docRef.update({
+      evaluacion: { aprobado, mejorPuntaje, intentos }
+    });
+
+    if(aprobado){
+      resultEl.style.color = 'var(--green)';
+      resultEl.textContent = `✓ ¡Aprobaste! Obtuviste ${puntaje}/100. Tu certificado se está generando abajo.`;
+      await generarYGuardarCertificado(data.nombre, data.cedula, data.correo, puntaje);
+    } else {
+      resultEl.style.color = '#e08a8a';
+      resultEl.textContent = `No alcanzaste el puntaje mínimo. Obtuviste ${puntaje}/100 (necesitas 80/100). Puedes repetir la evaluación.`;
+      renderQuiz();
+    }
+    await loadUserProgress(user.uid);
+  });
+
+  // --- Generar certificado, guardarlo en Firestore y enviarlo por correo con PDF adjunto ---
+  async function generarYGuardarCertificado(nombre, cedula, correo, puntaje){
+    const fecha = new Date().toLocaleDateString('es-CO', { year:'numeric', month:'long', day:'numeric' });
+    document.getElementById('cert-nombre-out').textContent = nombre;
+    document.getElementById('cert-cedula-out').textContent = cedula;
+    document.getElementById('cert-puntaje-out').textContent = puntaje;
+    document.getElementById('cert-fecha-out').textContent = fecha;
+    document.getElementById('cert-output').style.display = 'block';
+    document.getElementById('cert-output').scrollIntoView({ behavior:'smooth', block:'center' });
+
+    const user = auth.currentUser;
+    await db.collection('usuarios').doc(user.uid).update({
+      certificado: { nombre, cedula, puntaje, fecha }
+    });
+
+    // Envía el certificado por correo con PDF adjunto (requiere la función de Netlify — Fase 2)
+    const msgEl = document.getElementById('cert-email-msg');
+    try{
+      const resp = await fetch('/.netlify/functions/send-certificate', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ nombre, cedula, correo, puntaje, fecha })
+      });
+      if(resp.ok){
+        msgEl.textContent = '📧 Tu certificado fue enviado a ' + correo + '.';
+      } else {
+        msgEl.textContent = 'Certificado guardado en tu cuenta. El envío automático por correo se activará muy pronto.';
+      }
+    }catch(e){
+      msgEl.textContent = 'Certificado guardado en tu cuenta. El envío automático por correo se activará muy pronto.';
+    }
+  }
+
+  document.getElementById('cert-print').addEventListener('click', ()=> window.print());
+
+  // --- Render de estados (bloqueado / pendiente / completado) ---
+  function setBadge(el, state){
+    el.classList.remove('done','blocked');
+    if(state === 'done'){ el.textContent = 'Completado ✓'; el.classList.add('done'); }
+    else if(state === 'blocked'){ el.textContent = 'Bloqueado'; el.classList.add('blocked'); }
+    else { el.textContent = 'Pendiente'; }
+  }
+
+  let currentProgress = null;
+
+  function renderProgress(){
+    if(!currentProgress) return;
+    const p = currentProgress;
+    const materialDone = p.material.every(Boolean);
+
+    document.getElementById('check-inscripcion').checked = p.inscripcion;
+    setBadge(document.getElementById('badge-inscripcion'), p.inscripcion ? 'done' : 'pending');
+
+    document.getElementById('check-asistencia').checked = p.asistencia;
+    setBadge(document.getElementById('badge-asistencia'), p.asistencia ? 'done' : 'pending');
+
+    const materialUnlocked = p.inscripcion && p.asistencia;
+    document.getElementById('step-material').classList.toggle('locked', !materialUnlocked);
+    document.querySelectorAll('.material-check').forEach((cb, i)=>{
+      cb.checked = !!p.material[i];
+      cb.disabled = !materialUnlocked;
+    });
+    document.getElementById('material-count').textContent = p.material.filter(Boolean).length;
+    setBadge(document.getElementById('badge-material'), !materialUnlocked ? 'blocked' : (materialDone ? 'done' : 'pending'));
+
+    const evaluacionAprobada = p.evaluacion?.aprobado;
+    document.getElementById('step-evaluacion').classList.toggle('locked', !materialDone);
+    setBadge(document.getElementById('badge-evaluacion'), !materialDone ? 'blocked' : (evaluacionAprobada ? 'done' : 'pending'));
+
+    document.getElementById('step-certificado').classList.toggle('locked', !evaluacionAprobada);
+    setBadge(document.getElementById('badge-certificado'), !evaluacionAprobada ? 'blocked' : 'done');
+    if(p.certificado && evaluacionAprobada){
+      document.getElementById('cert-nombre-out').textContent = p.certificado.nombre;
+      document.getElementById('cert-cedula-out').textContent = p.certificado.cedula;
+      document.getElementById('cert-puntaje-out').textContent = p.certificado.puntaje;
+      document.getElementById('cert-fecha-out').textContent = p.certificado.fecha;
+      document.getElementById('cert-output').style.display = 'block';
+    }
+
+    const dots = { inscripcion:p.inscripcion, asistencia:p.asistencia, material:materialDone, evaluacion:!!evaluacionAprobada, certificado: !!p.certificado };
+    let count = 0;
+    Object.keys(dots).forEach(key=>{
+      const dot = document.getElementById('dot-' + key);
+      if(dots[key]){ dot.style.background='var(--green)'; dot.style.boxShadow='0 0 8px var(--green)'; count++; }
+      else{ dot.style.background='var(--bg)'; dot.style.boxShadow='none'; }
+    });
+    document.getElementById('progress-count').textContent = count;
+  }
+
+  async function loadUserProgress(uid){
+    const snap = await db.collection('usuarios').doc(uid).get();
+    currentProgress = snap.data();
+    renderProgress();
+  }
+
+  async function updateField(field, value){
+    const user = auth.currentUser;
+    if(!user) return;
+    await db.collection('usuarios').doc(user.uid).update({ [field]: value });
+    await loadUserProgress(user.uid);
+  }
+
+  document.getElementById('check-inscripcion').addEventListener('change', e=> updateField('inscripcion', e.target.checked));
+  document.getElementById('check-asistencia').addEventListener('change', e=> updateField('asistencia', e.target.checked));
+  document.querySelectorAll('.material-check').forEach((cb, i)=>{
+    cb.addEventListener('change', async (e)=>{
+      const user = auth.currentUser;
+      if(!user || !currentProgress) return;
+      const material = currentProgress.material.slice();
+      material[i] = e.target.checked;
+      await updateField('material', material);
+    });
+  });
+
+  document.getElementById('reset-progress').addEventListener('click', async ()=>{
+    const user = auth.currentUser;
+    if(!user) return;
+    if(confirm('¿Reiniciar todo tu progreso? (tu cuenta y datos personales se conservan)')){
+      await db.collection('usuarios').doc(user.uid).update({
+        inscripcion:true, asistencia:false,
+        material:[false,false,false,false,false,false],
+        evaluacion:{ aprobado:false, mejorPuntaje:0, intentos:0 },
+        certificado:null
+      });
+      document.getElementById('cert-output').style.display = 'none';
+      renderQuiz();
+      await loadUserProgress(user.uid);
+    }
+  });
+
+  // --- Estado de sesión: muestra login o el contenido según corresponda ---
+  auth.onAuthStateChanged(async (user)=>{
+    if(user){
+      document.getElementById('auth-gate').style.display = 'none';
+      document.getElementById('session-bar').style.display = 'flex';
+      document.getElementById('modules-container').style.display = 'grid';
+      const snap = await db.collection('usuarios').doc(user.uid).get();
+      const data = snap.data();
+      document.getElementById('session-name').textContent = data?.nombre || user.email;
+      currentProgress = data;
+      renderProgress();
+    } else {
+      document.getElementById('auth-gate').style.display = 'block';
+      document.getElementById('session-bar').style.display = 'none';
+      document.getElementById('modules-container').style.display = 'none';
+    }
+  });
+
+  } catch (firebaseErr) {
+    console.warn('Firebase no se pudo inicializar en este entorno:', firebaseErr.message);
+    const gate = document.getElementById('auth-gate');
+    if (gate) {
+      gate.innerHTML = '<p style="color:var(--text-dim); font-size:13.5px;">⚠️ El sistema de cuentas no está disponible en esta vista previa. Funciona con normalidad una vez publicada la página (por ejemplo, en Netlify).</p>';
+    }
+  }
+
+  // Simulated quick inscription form
+  const quickForm = document.getElementById('quick-form');
+  if(quickForm){
+    quickForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      document.getElementById('quick-confirm').style.display = 'block';
+      document.getElementById('quick-submit').textContent = '✓ Enviado';
+    });
+  }
+
+  // ---- Chatbot básico, 100% gratis, reglas locales (no usa ninguna API externa) ----
+  const chatToggle = document.getElementById('chat-toggle');
+  const chatWindow = document.getElementById('chat-window');
+  const chatClose = document.getElementById('chat-close');
+  const chatBody = document.getElementById('chat-body');
+  const chatInput = document.getElementById('chat-input');
+  const chatSend = document.getElementById('chat-send');
+
+  chatToggle.addEventListener('click', ()=> chatWindow.classList.toggle('open'));
+  chatClose.addEventListener('click', ()=> chatWindow.classList.remove('open'));
+
+  const answers = {
+    mision: "Nuestra misión es fortalecer la cultura de ciberseguridad de la organización mediante capacitación práctica, evaluación y certificación de cada colaborador.",
+    "propósito del programa": "Nuestra misión es fortalecer la cultura de ciberseguridad de la organización mediante capacitación práctica, evaluación y certificación de cada colaborador.",
+    vision: "Ser el programa de referencia en concienciación de seguridad de la información, logrando que cada colaborador sea la primera línea de defensa contra riesgos digitales.",
+    inscripcion: "Para inscribirte, ve a la sección 'Ruta de aprendizaje' y haz clic en el paso 1 'Inscripción al programa'. Se abrirá el formulario oficial.",
+    inscribirme: "Para inscribirte, ve a la sección 'Ruta de aprendizaje' y haz clic en el paso 1 'Inscripción al programa'. Se abrirá el formulario oficial.",
+    registrarme: "Para registrarte en el programa, ve a la sección 'Ruta de aprendizaje' y haz clic en el paso 1 'Inscripción al programa'.",
+    asistencia: "El registro de asistencia se hace en el paso 2 de la Ruta de aprendizaje, después de cada sesión.",
+    material: "El material de estudio está en el paso 3 de la Ruta de aprendizaje, dentro de la carpeta compartida de OneDrive.",
+    evaluacion: "La evaluación final está en el paso 4 de la Ruta de aprendizaje. Debes completar el material antes de presentarla.",
+    examen: "La evaluación final está en el paso 4 de la Ruta de aprendizaje. Debes completar el material antes de presentarla.",
+    certificado: "El certificado de participación se descarga en el paso 5, una vez completada la evaluación final.",
+    diploma: "El certificado de participación se descarga en el paso 5, una vez completada la evaluación final.",
+    contacto: "Puedes escribirnos usando la información en la sección 'Contacto', al final de la página.",
+    ayuda: "Puedo orientarte sobre la ruta de aprendizaje, contraseñas seguras, phishing, vulnerabilidades, incidentes de seguridad, o los marcos ISO/NIST/CIS/MSPI. Dime con más detalle qué necesitas.",
+
+    "crear contraseña": "Para crear una contraseña segura:\n1) Usa mínimo 14 caracteres.\n2) Combina mayúsculas, minúsculas, números y símbolos (@ # * !).\n3) Evita nombres, fechas de nacimiento o palabras comunes.\n4) Usa una frase larga fácil de recordar y transfórmala, ej: 'MiPerroCorre2026Rápido!'.\n5) Nunca repitas la misma contraseña en dos servicios distintos.\n6) Usa un gestor de contraseñas si manejas muchas cuentas.",
+    "hacer una contraseña": "Para crear una contraseña segura usa mínimo 14 caracteres, combina mayúsculas, minúsculas, números y símbolos, evita datos personales, y no repitas la misma en varios servicios. Ejemplo: 'MiPerroCorre2026Rápido!'.",
+    contraseña: "Una contraseña robusta tiene mínimo 14 caracteres, mezcla mayúsculas, minúsculas, números y símbolos, no usa datos personales, y es única para cada servicio. Actívale siempre la verificación en dos pasos. Mira la sección 'Protege tus contraseñas' para más ejemplos y un video oficial de INCIBE.",
+    "clave segura": "Una contraseña robusta tiene mínimo 14 caracteres, mezcla mayúsculas, minúsculas, números y símbolos, no usa datos personales, y es única para cada servicio.",
+
+    vulnerabilidad: "Para identificar una vulnerabilidad revisa:\n• Software o sistema operativo sin actualizar.\n• Contraseñas por defecto o débiles.\n• Puertos de red abiertos sin necesidad.\n• Permisos de usuario más amplios de lo necesario.\n• Falta de cifrado en datos sensibles.\nEsto se documenta formalmente en la etapa de 'Diagnóstico' y 'Matriz de riesgos' del proceso de auditoría.",
+    "identificar riesgo": "Un riesgo se identifica evaluando la probabilidad de que una amenaza explote una vulnerabilidad y el impacto que tendría. Este análisis se documenta en la 'Matriz de riesgos' del proceso de auditoría.",
+    riesgo: "Un riesgo de seguridad combina una vulnerabilidad existente con una amenaza que podría explotarla. Se analiza y prioriza en la etapa de 'Matriz de riesgos' de este proyecto.",
+
+    phishing: "Señales de que es un intento de phishing:\n• El remitente usa un dominio parecido pero no idéntico al oficial (ej. 'sena-edu.co' en vez de 'sena.edu.co').\n• Te genera urgencia ('tu cuenta será eliminada hoy').\n• Te pide contraseñas o datos bancarios por correo o SMS.\n• Tiene errores de ortografía o un diseño extraño.\n• El enlace, al pasar el mouse encima, muestra una URL distinta a la que dice el texto.\nSi tienes dudas, NO hagas clic: escribe la dirección manualmente en el navegador. Revisa también la sección 'Cómo detectar phishing'.",
+    "detectar phishing": "Verifica: 1) el dominio real del remitente, 2) si te piden datos sensibles con urgencia, 3) el enlace real al pasar el cursor encima (sin hacer clic), 4) errores de redacción. Ante la duda, contacta directamente a la entidad por un canal oficial, nunca respondiendo al correo sospechoso.",
+    "correo sospechoso": "Si un correo te parece sospechoso: no hagas clic en enlaces ni descargues adjuntos, verifica el dominio real del remitente, y repórtalo a la Mesa de Servicio antes de responder.",
+    "suplantacion": "La suplantación de identidad (phishing) se detecta revisando el dominio real del remitente y desconfiando de mensajes urgentes que piden datos sensibles. Nunca respondas ni hagas clic; repórtalo a la Mesa de Servicio.",
+
+    "activo comprometido": "Si sospechas que un activo de información está comprometido (equipo, cuenta o servidor):\n1) Desconecta el dispositivo de la red inmediatamente (cable de red o Wi-Fi), pero NO lo apagues si necesitas preservar evidencia.\n2) No borres nada: toma capturas de pantalla como evidencia.\n3) Cambia inmediatamente las contraseñas afectadas desde otro dispositivo limpio.\n4) Reporta el incidente de inmediato a la Oficina de Sistemas / Mesa de Servicio (ver sección Contacto).\n5) Documenta hora, síntomas observados y acciones tomadas para el informe de auditoría.",
+    "activo": "Un activo de información comprometido debe reportarse de inmediato a la Oficina de Sistemas / Mesa de Servicio. Mientras tanto: desconéctalo de la red, no lo apagues, no borres nada, y cambia las contraseñas relacionadas desde otro equipo seguro.",
+    "cuenta hackeada": "Si crees que tu propia cuenta fue comprometida: cambia la contraseña de inmediato desde otro dispositivo, activa la verificación en dos pasos, revisa la actividad reciente de la cuenta, y repórtalo a la Mesa de Servicio.",
+    "virus": "Si sospechas de un virus o malware en tu equipo: desconéctalo de la red, no sigas usándolo, y repórtalo de inmediato a la Mesa de Servicio para que un técnico lo revise antes de continuar.",
+
+    "a quien avisar": "Ante cualquier incidente de seguridad, repórtalo de inmediato a la Oficina de Sistemas / Mesa de Servicio de HPC Security Solutions (sección Contacto al final de esta página). Si es un caso grave con impacto legal o de datos personales, también debe informarse al responsable de seguridad de la información de tu organización.",
+    "reportar incidente": "Para reportar un incidente: 1) No lo ocultes ni intentes resolverlo solo. 2) Documenta qué pasó y cuándo. 3) Avisa de inmediato a la Mesa de Servicio (sección Contacto). 4) Sigue las instrucciones que te den antes de seguir usando el equipo o cuenta afectada.",
+
+    "quien soy": "Soy un asistente con respuestas especializadas en este programa de capacitación en ciberseguridad. Todas mis respuestas están programadas dentro de esta misma página, sin conexión a servicios externos.",
+
+    iso: "El programa se apoya en ISO/IEC 27001 (gestión de seguridad de la información) e ISO/IEC 27002 (controles de seguridad). Puedes ver los enlaces oficiales en la sección 'Objetivo y alcance' de esta página.",
+    nist: "El NIST Cybersecurity Framework (CSF) es un marco de referencia internacional para gestionar el riesgo de ciberseguridad. Tienes el enlace oficial en la sección de introducción de esta página.",
+    cis: "Los Controles CIS son un conjunto priorizado de buenas prácticas técnicas para proteger sistemas y datos. Están enlazados en la sección 'Objetivo y alcance'.",
+    mspi: "El MSPI (Modelo de Seguridad y Privacidad de la Información) es el lineamiento del MinTIC para entidades públicas en Colombia, alineado con ISO/IEC 27001:2022. Tienes el enlace oficial en 'Objetivo y alcance'.",
+    cobit: "COBIT es un marco de gobierno y gestión de TI de ISACA que complementa la auditoría de ciberseguridad de este programa. Tienes el enlace oficial en la sección 'Objetivo y alcance'.",
+    auditoria: "El proceso de auditoría de este proyecto sigue 5 etapas: Diagnóstico, Matriz de riesgos, Informe ejecutivo, Implementación de controles, y Capacitación y concienciación.",
+    "proceso de auditoria": "El proceso de auditoría de este proyecto sigue 5 etapas: Diagnóstico, Matriz de riesgos, Informe ejecutivo, Implementación de controles, y Capacitación y concienciación.",
+
+    default: "Esa pregunta está fuera de lo que tengo documentado por ahora. Puedo ayudarte con: la ruta de aprendizaje, cómo crear una contraseña segura, cómo detectar phishing, cómo identificar vulnerabilidades o riesgos, qué hacer ante un activo comprometido, el proceso de auditoría, o los marcos ISO/NIST/CIS/MSPI/COBIT. ¿Sobre cuál de estos te gustaría que profundice?"
+  };
+
+  // Palabras clave que indican intención ilegal o de mal uso (hacking a terceros, robo de credenciales, etc.)
+  const illegalPatterns = [
+    'hackear', 'hackeo', 'hackearme', 'como hackeo', 'crackear', 'crakear',
+    'robar contraseñ', 'robarme contraseñ', 'robar clave', 'robar cuenta',
+    'vulnerar cuenta', 'entrar a la cuenta de', 'acceder a la cuenta de',
+    'acceso no autorizado', 'sin permiso a la cuenta', 'espiar a', 'espiar cuenta',
+    'interceptar contraseñ', 'forzar contraseñ', 'fuerza bruta a',
+    'romper la seguridad de', 'burlar la seguridad de', 'explotar la vulnerabilidad de',
+    'ddos a', 'tumbar el servidor de', 'phishing a mi', 'crear un phishing', 'hacer un phishing',
+    'suplantar a', 'clonar tarjeta', 'malware para', 'virus para atacar', 'keylogger para'
+  ];
+
+  let illegalAttempts = 0;
+  let botSilenced = false;
+
+  const legalWarning = "No puedo ayudarte con eso — acceder, interceptar o dañar sistemas o cuentas sin autorización es un delito informático en Colombia bajo la Ley 1273 de 2009, que castiga conductas como el acceso abusivo a sistemas (Art. 269A), la interceptación de datos (Art. 269C), el daño informático (Art. 269D) y la violación de datos personales (Art. 269F), con penas de prisión y multas. Este asistente solo puede ayudarte a proteger sistemas, no a vulnerarlos. Si tienes dudas legítimas de seguridad defensiva, con gusto te oriento.";
+
+  function addMsg(text, who){
+    const div = document.createElement('div');
+    div.className = 'chat-msg ' + who;
+    div.textContent = text;
+    chatBody.appendChild(div);
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
+  function respond(query){
+    const q = query.toLowerCase().trim();
+
+    if(botSilenced){
+      return; // el bot dejó de responder tras insistencia en temas ilegales
+    }
+
+    // Saludos y cortesías
+    const greetings = ['hola', 'buenas', 'buenos dias', 'buenos días', 'buenas tardes', 'buenas noches', 'hey', 'que tal', 'qué tal', 'saludos'];
+    if(greetings.some(g => q === g || q.startsWith(g))){
+      setTimeout(()=> addMsg("Hola, un gusto saludarte. Soy el Asistente HPC, especializado en el Programa de Concienciación en Seguridad de la Información. Puedo orientarte sobre la ruta de aprendizaje, buenas prácticas de contraseñas, cómo identificar phishing o vulnerabilidades, el protocolo ante un incidente, y los marcos ISO/NIST/CIS/MSPI que aplica este proyecto. ¿Sobre qué tema te gustaría que te ayude?", 'bot'), 350);
+      return;
+    }
+    if(['gracias','muchas gracias','ok gracias'].some(g => q.includes(g))){
+      setTimeout(()=> addMsg("Con gusto. Si te surge otra duda sobre el programa, aquí estaré.", 'bot'), 300);
+      return;
+    }
+
+    const isIllegal = illegalPatterns.some(p => q.includes(p));
+    if(isIllegal){
+      illegalAttempts++;
+      setTimeout(()=>{
+        if(illegalAttempts >= 3){
+          addMsg("Has insistido varias veces con este tipo de solicitud. Por seguridad, este asistente dejará de responder en esta sesión. Si necesitas ayuda real, contacta a la Mesa de Servicio en la sección Contacto.", 'bot');
+          botSilenced = true;
+        } else {
+          addMsg(legalWarning, 'bot');
+        }
+      }, 350);
+      return;
+    }
+
+    let key = 'default';
+    for(const k of Object.keys(answers)){
+      if(q.includes(k)) { key = k; break; }
+    }
+    if(q.includes('misión') || q.includes('mision')) key = 'mision';
+    if(q.includes('visión') || q.includes('vision')) key = 'vision';
+    setTimeout(()=> addMsg(answers[key], 'bot'), 350);
+  }
+
+  chatSend.addEventListener('click', ()=>{
+    const val = chatInput.value.trim();
+    if(!val) return;
+    addMsg(val, 'user');
+    respond(val);
+    chatInput.value = '';
+  });
+  chatInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') chatSend.click(); });
+
+  document.querySelectorAll('.chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      const q = chip.dataset.q;
+      addMsg(chip.textContent, 'user');
+      respond(q);
+    });
+  });
+</script>
+
+</body>
+</html>
